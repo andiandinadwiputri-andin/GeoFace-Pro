@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoFace Pro</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoFace Pro</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{--bg:#041a2e;--card:#0b2c48;--ink:#fff;--line:#1d4666}[data-t=redup]{--bg:#8294b0;--card:#eef1f8;--ink:#141b2d;--line:#c5cddd}[data-t=terang]{--bg:#e6eef7;--card:#fff;--ink:#141b2d;--line:#d5e0ec}
 *{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:12px}
@@ -14,7 +14,7 @@ nav{overflow-x:auto}nav button{flex:1 0 auto;width:auto;font-size:12px;padding:1
 </style></head><body><main>
 <h1>GeoFace Pro</h1><select id="tema" aria-label="Tema"><option value="gelap">Gelap</option><option value="redup">Redup</option><option value="terang">Terang</option></select>
 <form id="f"><input id="nip" placeholder="NIP" required><input id="sandi" type="password" placeholder="Kata sandi" required><button>Masuk</button></form>
-<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><div id="jam"></div><p id="info"></p><button id="absen">Absen</button><h2>Lembur</h2><input id="uraian" placeholder="Uraian pekerjaan lembur"><button type="button" id="lembur">Mulai lembur</button><ul id="riwL"></ul>
+<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><div id="jam"></div><p id="info"></p><button id="absen">Absen</button><button type="button" id="daftarW">Daftarkan wajah (sekali)</button><h2>Lembur</h2><input id="uraian" placeholder="Uraian pekerjaan lembur"><button type="button" id="lembur">Mulai lembur</button><ul id="riwL"></ul>
 <details><summary>Ganti sandi</summary><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form></details><button id="keluar">Keluar</button></section>
 <section id="v-aju" hidden><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
 <label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label>
@@ -34,6 +34,7 @@ nav{overflow-x:auto}nav button{flex:1 0 auto;width:auto;font-size:12px;padding:1
 const $=id=>document.getElementById(id);
 let s=JSON.parse(sessionStorage.getItem('gf')||'null');
 async function api(body){
+  if(body.foto)body.wajah=wajahTerakhir;
   const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   const j=await r.json(); if(!j.ok) throw new Error(j.message); return j.data;
 }
@@ -81,7 +82,7 @@ async function kelola(body){
   try{
     const d=await api({...body,action:'kelola',token:s.token});$('hasil').textContent=d.pesan||'';
     if(d.pegawai)$('peg').replaceChildren(...d.pegawai.map(x=>{const el=document.createElement('div'),p=document.createElement('p');p.textContent=`${x.nip} · ${x.nama} · ${x.aktif==='Ya'?'Aktif':'Nonaktif'}`;el.append(p);
-      [['reset','Reset sandi'],['aktif',x.aktif==='Ya'?'Nonaktifkan':'Aktifkan']].forEach(([op,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(confirm(t+' '+x.nip+'?'))kelola({op,nip:x.nip})};el.append(b)});return el}));
+      [['wajah','Reset wajah'],['reset','Reset sandi'],['aktif',x.aktif==='Ya'?'Nonaktifkan':'Aktifkan']].forEach(([op,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(confirm(t+' '+x.nip+'?'))kelola({op,nip:x.nip})};el.append(b)});return el}));
     return true;
   }catch(e){$('hasil').textContent=e.message}
 }
@@ -102,6 +103,7 @@ async function ambilFoto(p){
   try{
     v.srcObject=alir;$('kam').hidden=false;await v.play();
     await new Promise((ok,no)=>{$('jepret').onclick=()=>v.videoWidth&&ok();$('batal').onclick=()=>no(new Error('Dibatalkan.'))});
+    $('jepret').disabled=true;try{wajahTerakhir=await bacaWajah(v)}catch(e){wajahTerakhir=null}finally{$('jepret').disabled=false}
     const c=document.createElement('canvas'),x=c.getContext('2d');c.width=480;c.height=Math.round(480*v.videoHeight/v.videoWidth);
     x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,c.height-80,480,80);x.fillStyle='#fff';x.font='15px sans-serif';
     const nip=JSON.parse(atob(s.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).nip;
@@ -115,4 +117,4 @@ $('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localSt
 $('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
 buka('absen');cekPeran();
 if(s){tampil();api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
-</script><script src="js/laporan.js"></script><script src="js/lembur.js"></script></body></html>
+</script><script src="js/laporan.js"></script><script src="js/lembur.js"></script><script src="js/wajah.js"></script></body></html>
