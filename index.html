@@ -9,23 +9,26 @@ button{background:linear-gradient(120deg,#2567bd,#0e8fa8);color:#fff;font-weight
 #jam{font-size:44px;font-weight:800;text-align:center}#absen{padding:18px;font-size:18px}#keluar{background:none;color:var(--ink);border:1px solid var(--line)}
 summary{margin:10px 0;cursor:pointer}ul{list-style:none;padding:0}li,#antre p,#peg>div{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 [hidden]{display:none!important}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px;background:var(--card);border-top:1px solid var(--line)}
-nav button{font-size:12px;padding:10px 2px;background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
+nav{overflow-x:auto}nav button{flex:1 0 auto;width:auto;font-size:12px;padding:10px 2px;background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
 #kam{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px}#video{width:100%;max-height:70vh;transform:scaleX(-1)}
 </style></head><body><main>
 <h1>GeoFace Pro</h1><select id="tema" aria-label="Tema"><option value="gelap">Gelap</option><option value="redup">Redup</option><option value="terang">Terang</option></select>
 <form id="f"><input id="nip" placeholder="NIP" required><input id="sandi" type="password" placeholder="Kata sandi" required><button>Masuk</button></form>
-<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><div id="jam"></div><p id="info"></p><button id="absen">Absen</button><details><summary>Ganti sandi</summary><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form></details><button id="keluar">Keluar</button></section>
+<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><div id="jam"></div><p id="info"></p><button id="absen">Absen</button><h2>Lembur</h2><input id="uraian" placeholder="Uraian pekerjaan lembur"><button type="button" id="lembur">Mulai lembur</button><ul id="riwL"></ul>
+<details><summary>Ganti sandi</summary><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form></details><button id="keluar">Keluar</button></section>
 <section id="v-aju" hidden><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
 <label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label>
 <input name="alasan" placeholder="Alasan" required><select name="jenisTujuan" aria-label="Jenis tujuan dinas"><option>Kota</option><option>Site</option></select>
 <input name="tujuan" placeholder="Nama kota/site (khusus dinas)"><label>Surat (JPG/PNG/PDF)<input name="surat" type="file" accept=".jpg,.jpeg,.png,.pdf"></label><button>Kirim pengajuan</button></form>
 </section>
 <section id="v-riw" hidden><h2>Riwayat absen</h2><ul id="riwA"></ul><h2>Riwayat pengajuan</h2><ul id="riw"></ul></section>
-<section id="v-acc" hidden><h2>Persetujuan</h2><div id="antre"></div></section>
+<section id="v-acc" hidden><h2>Persetujuan</h2><div id="antre"></div><h2>Lembur</h2><div id="antreL"></div></section>
 <section id="v-adm" hidden><h2>Admin</h2><form id="tambah"><input name="nip" placeholder="NIP" required><input name="nama" placeholder="Nama" required><button>Tambah pegawai</button></form>
 <p id="hasil" role="status"></p><div id="peg"></div>
 <h3>Titik kantor</h3><label>Radius (m)<input id="radius" type="number" value="50"></label><label>Batas akurasi (m)<input id="akurasi" type="number" value="30"></label><button type="button" id="lokasi">Pakai lokasi saya</button></section>
-<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button><button type="button" data-v="adm" id="navAdm" hidden>Admin</button></nav></div>
+<section id="v-lap" hidden><h2>Dashboard</h2><p id="ringkas"></p><label>Dari<input type="date" id="dari"></label><label>Sampai<input type="date" id="sampai"></label><button type="button" id="tampilkan">Tampilkan</button><div id="grafik"></div>
+<h2>Unduh laporan</h2><input id="instansi" placeholder="Nama instansi"><label>Logo (PNG/JPG, opsional)<input type="file" id="logo" accept="image/png,image/jpeg"></label><button type="button" id="xlsx">Unduh Excel</button><button type="button" id="pdf">Unduh PDF</button></section>
+<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button><button type="button" data-v="adm" id="navAdm" hidden>Admin</button><button type="button" data-v="lap" id="navLap" hidden>Dashboard</button></nav></div>
 <p id="msg" role="status"></p><div id="kam" hidden><video id="video" playsinline muted></video><button type="button" id="jepret">Ambil foto</button><button type="button" id="batal">Batal</button></div></main>
 <script src="js/config.js"></script><script>
 const $=id=>document.getElementById(id);
@@ -53,9 +56,10 @@ function isi(id,teks){$(id).replaceChildren(...(teks.length?teks:['Belum ada dat
 function daftar(d){isi('riw',d.map(x=>`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`))}
 function gambarRiwayat(d){isi('riwA',d.absen.map(x=>`${x.tgl}: masuk ${x.masuk}, pulang ${x.pulang||'-'}, ${x.status}`));daftar(d.aju)}
 async function buka(v){
-  ['absen','aju','riw','acc','adm'].forEach(x=>$('v-'+x).hidden=x!==v);
+  ['absen','aju','riw','acc','adm','lap'].forEach(x=>$('v-'+x).hidden=x!==v);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   $('msg').textContent='';scrollTo(0,0);
+  if(v==='lap'&&s)return muatLaporan();
   if(v==='adm'&&s)return kelola({op:'daftar'});
   if(v==='acc'&&s)return muatAntrean({action:'antrean'});
   if(v!=='riw'||!s)return;
@@ -71,7 +75,7 @@ async function muatAntrean(body){
       ['Disetujui','Ditolak'].forEach(k=>{const b=document.createElement('button');b.textContent=k==='Disetujui'?'Setujui':'Tolak';b.onclick=()=>{if(confirm(b.textContent+' pengajuan '+x.nama+'?'))muatAntrean({action:'putuskan',id:x.id,putusan:k})};el.append(b)})});
   }catch(e){el.textContent=e.message}
 }
-function cekPeran(){$('navAcc').hidden=$('navAdm').hidden=true;if(!s)return;const sesi=s;api({action:'peran',token:s.token}).then(a=>{if(s===sesi){$('navAcc').hidden=!a.atasan;$('navAdm').hidden=!a.admin}}).catch(()=>{})}
+function cekPeran(){if(typeof muatLembur==='function')muatLembur();$('navAcc').hidden=$('navAdm').hidden=$('navLap').hidden=true;if(!s)return;const sesi=s;api({action:'peran',token:s.token}).then(a=>{if(s===sesi){$('navAcc').hidden=!a.atasan;$('navAdm').hidden=!a.admin;$('navLap').hidden=!(a.admin||a.atasan)}}).catch(()=>{})}
 async function kelola(body){
   $('hasil').textContent='Memproses…';
   try{
@@ -106,9 +110,9 @@ async function ambilFoto(p){
   }finally{alir.getTracks().forEach(t=>t.stop());$('kam').hidden=true}
 }
 setInterval(()=>$('jam').textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jayapura'}),1000);
-$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('peg').replaceChildren();$('hasil').textContent='';$('ganti').reset();$('navAcc').hidden=$('navAdm').hidden=true;sessionStorage.removeItem('gf');tampil()};
+$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('peg').replaceChildren();$('hasil').textContent='';$('ganti').reset();$('navAcc').hidden=$('navAdm').hidden=$('navLap').hidden=true;sessionStorage.removeItem('gf');tampil()};
 $('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localStorage.setItem('tema',e.target.value)};
 $('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
 buka('absen');cekPeran();
 if(s){tampil();api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
-</script></body></html>
+</script><script src="js/laporan.js"></script><script src="js/lembur.js"></script></body></html>
