@@ -15,7 +15,8 @@ button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{op
 <input name="tujuan" placeholder="Nama kota/site (khusus dinas)"><label>Surat (JPG/PNG/PDF)<input name="surat" type="file" accept=".jpg,.jpeg,.png,.pdf"></label><button>Kirim pengajuan</button></form>
 </section>
 <section id="v-riw" hidden><h2>Riwayat absen</h2><ul id="riwA"></ul><h2>Riwayat pengajuan</h2><ul id="riw"></ul></section>
-<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button></nav></div>
+<section id="v-acc" hidden><h2>Persetujuan</h2><div id="antre"></div></section>
+<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button></nav></div>
 <p id="msg" role="status"></p></main>
 <script src="js/config.js"></script><script>
 const $=id=>document.getElementById(id);
@@ -33,8 +34,8 @@ function tampil(){
   $('absen').textContent=h.masuk?'Absen pulang':'Absen masuk'; $('absen').disabled=!!h.pulang;
 }
 async function jalankan(btn,fn){btn.disabled=true;$('msg').textContent='Memproses…';try{await fn();$('msg').textContent='';tampil()}catch(e){$('msg').textContent=e.message}finally{btn.disabled=!!(btn.id==='absen'&&s&&s.hari.pulang)}}
-$('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan()})};
-$('absen').onclick=e=>jalankan(e.target,async()=>{
+$('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan();cekPeran()})};
+$('absen').onclick=e=>(!s.hari.masuk||confirm('Absen pulang sekarang?'))&&jalankan(e.target,async()=>{
   const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Izinkan akses lokasi.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
   s.hari=await api({action:'absen',token:s.token,lat:p.coords.latitude,lon:p.coords.longitude,akurasi:p.coords.accuracy});simpan();
 });
@@ -42,23 +43,33 @@ function isi(id,teks){$(id).replaceChildren(...(teks.length?teks:['Belum ada dat
 function daftar(d){isi('riw',d.map(x=>`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`))}
 function gambarRiwayat(d){isi('riwA',d.absen.map(x=>`${x.tgl}: masuk ${x.masuk}, pulang ${x.pulang||'-'}, ${x.status}`));daftar(d.aju)}
 async function buka(v){
-  ['absen','aju','riw'].forEach(x=>$('v-'+x).hidden=x!==v);
+  ['absen','aju','riw','acc'].forEach(x=>$('v-'+x).hidden=x!==v);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   $('msg').textContent='';scrollTo(0,0);
+  if(v==='acc'&&s)return muatAntrean({action:'antrean'});
   if(v!=='riw'||!s)return;
   if(s.riw)gambarRiwayat(s.riw);else{isi('riwA',['Memuat…']);isi('riw',['Memuat…'])}
   const sesi=s;
   try{const d=await api({action:'riwayatSemua',token:sesi.token});if(s!==sesi)return;s.riw=d;simpan();gambarRiwayat(d)}catch(e){$('msg').textContent=e.message}
 }
+async function muatAntrean(body){
+  const el=$('antre');el.textContent='Memproses…';
+  try{
+    const d=await api({...body,token:s.token});el.textContent=d.length?'':'Tidak ada pengajuan menunggu.';
+    d.forEach(x=>{const p=document.createElement('p');p.textContent=`${x.nama}: ${x.jenis}, ${x.mulai} s.d. ${x.selesai}. ${x.alasan}${x.tujuan?' (Tujuan: '+x.tujuan+')':''}`;el.append(p);
+      ['Disetujui','Ditolak'].forEach(k=>{const b=document.createElement('button');b.textContent=k==='Disetujui'?'Setujui':'Tolak';b.onclick=()=>{if(confirm(b.textContent+' pengajuan '+x.nama+'?'))muatAntrean({action:'putuskan',id:x.id,putusan:k})};el.append(b)})});
+  }catch(e){el.textContent=e.message}
+}
+function cekPeran(){$('navAcc').hidden=true;if(!s)return;const sesi=s;api({action:'peran',token:s.token}).then(a=>{if(s===sesi)$('navAcc').hidden=!a}).catch(()=>{})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.v));
 $('aju').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{
   const d=Object.fromEntries(new FormData(f)),x=f.surat.files[0];delete d.surat;
   if(x){if(x.size>5e6)throw new Error('Lampiran maks. 5 MB.');d.file={tipe:x.type,data:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(x)})}}
   await api({...d,action:'ajukan',token:s.token});f.reset();delete s.riw;simpan();await buka('riw');
 })};
-$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;sessionStorage.removeItem('gf');tampil()};
+$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('navAcc').hidden=true;sessionStorage.removeItem('gf');tampil()};
 $('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localStorage.setItem('tema',e.target.value)};
 $('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
-buka('absen');
+buka('absen');cekPeran();
 if(s){tampil();api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
 </script></body></html>
