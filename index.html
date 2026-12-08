@@ -4,11 +4,11 @@
 body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
 main{max-width:420px;margin:auto;background:var(--card);border-radius:18px;padding:20px}
 input,button,select{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #8aa;font:inherit}
-button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}main{padding-bottom:84px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid #8aa}nav button{background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
+button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}main{padding-bottom:84px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid #8aa}nav button{font-size:12px;padding:10px 2px;background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
 </style></head><body><main>
 <h1>GeoFace Pro</h1><select id="tema" aria-label="Tema"><option value="gelap">Gelap</option><option value="redup">Redup</option><option value="terang">Terang</option></select>
 <form id="f"><input id="nip" placeholder="NIP" required><input id="sandi" type="password" placeholder="Kata sandi" required><button>Masuk</button></form>
-<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><p id="info"></p><button id="absen">Absen</button><button id="keluar">Keluar</button></section>
+<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><p id="info"></p><button id="absen">Absen</button><form id="ganti"><h3>Ganti sandi</h3><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form><button id="keluar">Keluar</button></section>
 <section id="v-aju" hidden><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
 <label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label>
 <input name="alasan" placeholder="Alasan" required><select name="jenisTujuan" aria-label="Jenis tujuan dinas"><option>Kota</option><option>Site</option></select>
@@ -16,7 +16,10 @@ button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{op
 </section>
 <section id="v-riw" hidden><h2>Riwayat absen</h2><ul id="riwA"></ul><h2>Riwayat pengajuan</h2><ul id="riw"></ul></section>
 <section id="v-acc" hidden><h2>Persetujuan</h2><div id="antre"></div></section>
-<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button></nav></div>
+<section id="v-adm" hidden><h2>Admin</h2><form id="tambah"><input name="nip" placeholder="NIP" required><input name="nama" placeholder="Nama" required><button>Tambah pegawai</button></form>
+<p id="hasil" role="status"></p><div id="peg"></div>
+<h3>Titik kantor</h3><label>Radius (m)<input id="radius" type="number" value="50"></label><label>Batas akurasi (m)<input id="akurasi" type="number" value="30"></label><button type="button" id="lokasi">Pakai lokasi saya</button></section>
+<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button><button type="button" data-v="adm" id="navAdm" hidden>Admin</button></nav></div>
 <p id="msg" role="status"></p></main>
 <script src="js/config.js"></script><script>
 const $=id=>document.getElementById(id);
@@ -43,9 +46,10 @@ function isi(id,teks){$(id).replaceChildren(...(teks.length?teks:['Belum ada dat
 function daftar(d){isi('riw',d.map(x=>`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`))}
 function gambarRiwayat(d){isi('riwA',d.absen.map(x=>`${x.tgl}: masuk ${x.masuk}, pulang ${x.pulang||'-'}, ${x.status}`));daftar(d.aju)}
 async function buka(v){
-  ['absen','aju','riw','acc'].forEach(x=>$('v-'+x).hidden=x!==v);
+  ['absen','aju','riw','acc','adm'].forEach(x=>$('v-'+x).hidden=x!==v);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   $('msg').textContent='';scrollTo(0,0);
+  if(v==='adm'&&s)return kelola({op:'daftar'});
   if(v==='acc'&&s)return muatAntrean({action:'antrean'});
   if(v!=='riw'||!s)return;
   if(s.riw)gambarRiwayat(s.riw);else{isi('riwA',['Memuat…']);isi('riw',['Memuat…'])}
@@ -60,14 +64,27 @@ async function muatAntrean(body){
       ['Disetujui','Ditolak'].forEach(k=>{const b=document.createElement('button');b.textContent=k==='Disetujui'?'Setujui':'Tolak';b.onclick=()=>{if(confirm(b.textContent+' pengajuan '+x.nama+'?'))muatAntrean({action:'putuskan',id:x.id,putusan:k})};el.append(b)})});
   }catch(e){el.textContent=e.message}
 }
-function cekPeran(){$('navAcc').hidden=true;if(!s)return;const sesi=s;api({action:'peran',token:s.token}).then(a=>{if(s===sesi)$('navAcc').hidden=!a}).catch(()=>{})}
+function cekPeran(){$('navAcc').hidden=$('navAdm').hidden=true;if(!s)return;const sesi=s;api({action:'peran',token:s.token}).then(a=>{if(s===sesi){$('navAcc').hidden=!a.atasan;$('navAdm').hidden=!a.admin}}).catch(()=>{})}
+async function kelola(body){
+  $('hasil').textContent='Memproses…';
+  try{
+    const d=await api({...body,action:'kelola',token:s.token});$('hasil').textContent=d.pesan||'';
+    if(d.pegawai)$('peg').replaceChildren(...d.pegawai.map(x=>{const el=document.createElement('div'),p=document.createElement('p');p.textContent=`${x.nip} · ${x.nama} · ${x.aktif==='Ya'?'Aktif':'Nonaktif'}`;el.append(p);
+      [['reset','Reset sandi'],['aktif',x.aktif==='Ya'?'Nonaktifkan':'Aktifkan']].forEach(([op,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(confirm(t+' '+x.nip+'?'))kelola({op,nip:x.nip})};el.append(b)});return el}));
+    return true;
+  }catch(e){$('hasil').textContent=e.message}
+}
+$('tambah').onsubmit=async e=>{e.preventDefault();const f=e.target,b=e.submitter;b.disabled=true;if(await kelola({...Object.fromEntries(new FormData(f)),op:'tambah'}))f.reset();b.disabled=false};
+$('lokasi').onclick=()=>{if(!confirm('Jadikan posisi Anda sekarang sebagai titik kantor?'))return;$('hasil').textContent='Membaca lokasi…';
+  navigator.geolocation.getCurrentPosition(p=>kelola({op:'lokasi',lat:p.coords.latitude,lon:p.coords.longitude,radius:+$('radius').value,akurasi:+$('akurasi').value}),()=>$('hasil').textContent='Izinkan akses lokasi.',{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('ganti').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{s=await api({...Object.fromEntries(new FormData(f)),action:'gantiSandi',token:s.token});f.reset();simpan();alert('Sandi diganti.')})};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.v));
 $('aju').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{
   const d=Object.fromEntries(new FormData(f)),x=f.surat.files[0];delete d.surat;
   if(x){if(x.size>5e6)throw new Error('Lampiran maks. 5 MB.');d.file={tipe:x.type,data:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(x)})}}
   await api({...d,action:'ajukan',token:s.token});f.reset();delete s.riw;simpan();await buka('riw');
 })};
-$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('navAcc').hidden=true;sessionStorage.removeItem('gf');tampil()};
+$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('peg').replaceChildren();$('hasil').textContent='';$('ganti').reset();$('navAcc').hidden=$('navAdm').hidden=true;sessionStorage.removeItem('gf');tampil()};
 $('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localStorage.setItem('tema',e.target.value)};
 $('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
 buka('absen');cekPeran();
