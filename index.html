@@ -4,15 +4,18 @@
 body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
 main{max-width:420px;margin:auto;background:var(--card);border-radius:18px;padding:20px}
 input,button,select{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #8aa;font:inherit}
-button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}[hidden]{display:none}
+button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}main{padding-bottom:84px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid #8aa}nav button{background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
 </style></head><body><main>
 <h1>GeoFace Pro</h1><select id="tema" aria-label="Tema"><option value="gelap">Gelap</option><option value="redup">Redup</option><option value="terang">Terang</option></select>
 <form id="f"><input id="nip" placeholder="NIP" required><input id="sandi" type="password" placeholder="Kata sandi" required><button>Masuk</button></form>
-<div id="app" hidden><p id="nama"></p><p id="info"></p><button id="absen">Absen</button><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
+<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><p id="info"></p><button id="absen">Absen</button><button id="keluar">Keluar</button></section>
+<section id="v-aju" hidden><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
 <label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label>
 <input name="alasan" placeholder="Alasan" required><select name="jenisTujuan" aria-label="Jenis tujuan dinas"><option>Kota</option><option>Site</option></select>
 <input name="tujuan" placeholder="Nama kota/site (khusus dinas)"><label>Surat (JPG/PNG/PDF)<input name="surat" type="file" accept=".jpg,.jpeg,.png,.pdf"></label><button>Kirim pengajuan</button></form>
-<button type="button" id="lihat">Lihat riwayat</button><ul id="riw"></ul><button id="keluar">Keluar</button></div>
+</section>
+<section id="v-riw" hidden><h2>Riwayat absen</h2><ul id="riwA"></ul><h2>Riwayat pengajuan</h2><ul id="riw"></ul></section>
+<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button></nav></div>
 <p id="msg" role="status"></p></main>
 <script src="js/config.js"></script><script>
 const $=id=>document.getElementById(id);
@@ -35,15 +38,27 @@ $('absen').onclick=e=>jalankan(e.target,async()=>{
   const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Izinkan akses lokasi.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
   s.hari=await api({action:'absen',token:s.token,lat:p.coords.latitude,lon:p.coords.longitude,akurasi:p.coords.accuracy});simpan();
 });
-function daftar(d){$('riw').replaceChildren(...d.map(x=>{const li=document.createElement('li');li.textContent=`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`;return li}))}
+function isi(id,teks){$(id).replaceChildren(...(teks.length?teks:['Belum ada data']).map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
+function daftar(d){isi('riw',d.map(x=>`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`))}
+function gambarRiwayat(d){isi('riwA',d.absen.map(x=>`${x.tgl}: masuk ${x.masuk}, pulang ${x.pulang||'-'}, ${x.status}`));daftar(d.aju)}
+async function buka(v){
+  ['absen','aju','riw'].forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  $('msg').textContent='';scrollTo(0,0);
+  if(v!=='riw'||!s)return;
+  if(s.riw)gambarRiwayat(s.riw);else{isi('riwA',['Memuat…']);isi('riw',['Memuat…'])}
+  const sesi=s;
+  try{const d=await api({action:'riwayatSemua',token:sesi.token});if(s!==sesi)return;s.riw=d;simpan();gambarRiwayat(d)}catch(e){$('msg').textContent=e.message}
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.v));
 $('aju').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{
   const d=Object.fromEntries(new FormData(f)),x=f.surat.files[0];delete d.surat;
   if(x){if(x.size>5e6)throw new Error('Lampiran maks. 5 MB.');d.file={tipe:x.type,data:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(x)})}}
-  daftar(await api({...d,action:'ajukan',token:s.token}));f.reset();
+  await api({...d,action:'ajukan',token:s.token});f.reset();delete s.riw;simpan();await buka('riw');
 })};
-$('lihat').onclick=e=>jalankan(e.target,async()=>daftar(await api({action:'riwayat',token:s.token})));
-$('keluar').onclick=()=>{$('riw').replaceChildren();$('aju').reset();s=null;sessionStorage.removeItem('gf');tampil()};
+$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;sessionStorage.removeItem('gf');tampil()};
 $('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localStorage.setItem('tema',e.target.value)};
 $('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
+buka('absen');
 if(s){tampil();api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
 </script></body></html>
