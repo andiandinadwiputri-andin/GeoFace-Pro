@@ -1,14 +1,20 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoFace Pro</title>
 <style>
-:root{--bg:#041a2e;--card:#0b2c48;--ink:#fff}[data-t=redup]{--bg:#7488a6;--card:#f3f5fa;--ink:#141b2d}[data-t=terang]{--bg:#e6eef7;--card:#fff;--ink:#141b2d}
-body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
-main{max-width:420px;margin:auto;background:var(--card);border-radius:18px;padding:20px}
-input,button,select{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #8aa;font:inherit}
-button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}main{padding-bottom:84px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid #8aa}nav button{font-size:12px;padding:10px 2px;background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
+:root{--bg:#041a2e;--card:#0b2c48;--ink:#fff;--line:#1d4666}[data-t=redup]{--bg:#8294b0;--card:#eef1f8;--ink:#141b2d;--line:#c5cddd}[data-t=terang]{--bg:#e6eef7;--card:#fff;--ink:#141b2d;--line:#d5e0ec}
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:12px}
+main{max-width:440px;margin:auto;padding-bottom:84px}h1{font-size:22px;margin:0 0 8px;padding:18px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#0e4a7a,#0e9aaa)}
+section,form#f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}h2{font-size:17px;margin:0 0 10px}
+input,button,select{width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid var(--line);font:inherit}
+button{background:linear-gradient(120deg,#2567bd,#0e8fa8);color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}
+#jam{font-size:44px;font-weight:800;text-align:center}#absen{padding:18px;font-size:18px}#keluar{background:none;color:var(--ink);border:1px solid var(--line)}
+summary{margin:10px 0;cursor:pointer}ul{list-style:none;padding:0}li,#antre p,#peg>div{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+[hidden]{display:none!important}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px;background:var(--card);border-top:1px solid var(--line)}
+nav button{font-size:12px;padding:10px 2px;background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
+#kam{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px}#video{width:100%;max-height:70vh;transform:scaleX(-1)}
 </style></head><body><main>
 <h1>GeoFace Pro</h1><select id="tema" aria-label="Tema"><option value="gelap">Gelap</option><option value="redup">Redup</option><option value="terang">Terang</option></select>
 <form id="f"><input id="nip" placeholder="NIP" required><input id="sandi" type="password" placeholder="Kata sandi" required><button>Masuk</button></form>
-<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><p id="info"></p><button id="absen">Absen</button><form id="ganti"><h3>Ganti sandi</h3><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form><button id="keluar">Keluar</button></section>
+<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><div id="jam"></div><p id="info"></p><button id="absen">Absen</button><details><summary>Ganti sandi</summary><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form></details><button id="keluar">Keluar</button></section>
 <section id="v-aju" hidden><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
 <label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label>
 <input name="alasan" placeholder="Alasan" required><select name="jenisTujuan" aria-label="Jenis tujuan dinas"><option>Kota</option><option>Site</option></select>
@@ -20,7 +26,7 @@ button{background:#2567bd;color:#fff;font-weight:700;border:0}button:disabled{op
 <p id="hasil" role="status"></p><div id="peg"></div>
 <h3>Titik kantor</h3><label>Radius (m)<input id="radius" type="number" value="50"></label><label>Batas akurasi (m)<input id="akurasi" type="number" value="30"></label><button type="button" id="lokasi">Pakai lokasi saya</button></section>
 <nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button><button type="button" data-v="adm" id="navAdm" hidden>Admin</button></nav></div>
-<p id="msg" role="status"></p></main>
+<p id="msg" role="status"></p><div id="kam" hidden><video id="video" playsinline muted></video><button type="button" id="jepret">Ambil foto</button><button type="button" id="batal">Batal</button></div></main>
 <script src="js/config.js"></script><script>
 const $=id=>document.getElementById(id);
 let s=JSON.parse(sessionStorage.getItem('gf')||'null');
@@ -40,7 +46,8 @@ async function jalankan(btn,fn){btn.disabled=true;$('msg').textContent='Memprose
 $('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan();cekPeran()})};
 $('absen').onclick=e=>(!s.hari.masuk||confirm('Absen pulang sekarang?'))&&jalankan(e.target,async()=>{
   const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Izinkan akses lokasi.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
-  s.hari=await api({action:'absen',token:s.token,lat:p.coords.latitude,lon:p.coords.longitude,akurasi:p.coords.accuracy});simpan();
+  const foto=await ambilFoto(p);
+  s.hari=await api({action:'absen',foto,token:s.token,lat:p.coords.latitude,lon:p.coords.longitude,akurasi:p.coords.accuracy});simpan();
 });
 function isi(id,teks){$(id).replaceChildren(...(teks.length?teks:['Belum ada data']).map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
 function daftar(d){isi('riw',d.map(x=>`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`))}
@@ -84,6 +91,21 @@ $('aju').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,a
   if(x){if(x.size>5e6)throw new Error('Lampiran maks. 5 MB.');d.file={tipe:x.type,data:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(x)})}}
   await api({...d,action:'ajukan',token:s.token});f.reset();delete s.riw;simpan();await buka('riw');
 })};
+async function ambilFoto(p){
+  let alir;
+  try{alir=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}})}catch(e){throw new Error('Izinkan akses kamera.')}
+  const v=$('video');
+  try{
+    v.srcObject=alir;$('kam').hidden=false;await v.play();
+    await new Promise((ok,no)=>{$('jepret').onclick=()=>v.videoWidth&&ok();$('batal').onclick=()=>no(new Error('Dibatalkan.'))});
+    const c=document.createElement('canvas'),x=c.getContext('2d');c.width=480;c.height=Math.round(480*v.videoHeight/v.videoWidth);
+    x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,c.height-80,480,80);x.fillStyle='#fff';x.font='15px sans-serif';
+    const nip=JSON.parse(atob(s.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).nip;
+    [`${s.nama} (${nip})`,new Date().toLocaleString('id-ID',{timeZone:'Asia/Jayapura',dateStyle:'full',timeStyle:'medium'})+' WIT',`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`].forEach((t,i)=>x.fillText(t,10,c.height-56+i*21,460));
+    return c.toDataURL('image/jpeg',.7).split(',')[1];
+  }finally{alir.getTracks().forEach(t=>t.stop());$('kam').hidden=true}
+}
+setInterval(()=>$('jam').textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jayapura'}),1000);
 $('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('peg').replaceChildren();$('hasil').textContent='';$('ganti').reset();$('navAcc').hidden=$('navAdm').hidden=true;sessionStorage.removeItem('gf');tampil()};
 $('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localStorage.setItem('tema',e.target.value)};
 $('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
