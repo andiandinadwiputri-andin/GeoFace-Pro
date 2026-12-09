@@ -5,7 +5,7 @@
    ============================================================ */
 window.LANDING = {
   // Nomor WA penjualan, format 62xxxxxxxxxx tanpa + dan tanpa spasi
-  WA_NUMBER: '6281200000000',
+  WA_NUMBER: '6281248672604',
   WA_TEXT: 'Halo, saya ingin tahu lebih lanjut tentang GeoFace Pro.',
 
   stats: [
