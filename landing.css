@@ -65,8 +65,8 @@ h3 { font-size: 19px; font-weight: 700; }
 .top-in { display: flex; align-items: center; gap: 16px; padding: 12px 0; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
 .logo-chip { background: #fff; border-radius: 10px; padding: 4px 8px; display: grid; place-items: center; }
-.logo-chip img { width: 64px; height: 36px; object-fit: contain; }
-.logo-slot { width: 64px; height: 36px; padding: 0; background: transparent; border: 1.5px dashed var(--line); border-radius: 10px; }
+.logo-chip { padding: 0; border-radius: 50%; overflow: hidden; width: 40px; height: 40px; }
+.logo-chip img { width: 40px; height: 40px; object-fit: cover; display: block; }
 .brand-name { font-weight: 800; font-size: 18px; }
 .brand-name b { color: var(--cyan); }
 .menu { display: flex; gap: 18px; }
