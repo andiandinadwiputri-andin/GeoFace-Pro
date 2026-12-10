@@ -1,100 +1,245 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoFace Pro</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
-<style>
-:root{--bg:#041a2e;--card:#0b2c48;--ink:#fff;--line:#1d4666}[data-t=redup]{--bg:#8294b0;--card:#eef1f8;--ink:#141b2d;--line:#c5cddd}[data-t=terang]{--bg:#e6eef7;--card:#fff;--ink:#141b2d;--line:#d5e0ec}
-*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:12px}
-main{max-width:440px;margin:auto;padding-bottom:84px}h1{font-size:22px;margin:0 0 8px;padding:18px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#0e4a7a,#0e9aaa)}
-section,form#f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}h2{font-size:17px;margin:0 0 10px}
-input,button,select{width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid var(--line);font:inherit}
-button{background:linear-gradient(120deg,#2567bd,#0e8fa8);color:#fff;font-weight:700;border:0}button:disabled{opacity:.5}
-#jam{font-size:44px;font-weight:800;text-align:center}#absen{padding:18px;font-size:18px}#keluar{background:none;color:var(--ink);border:1px solid var(--line)}
-summary{margin:10px 0;cursor:pointer}ul{list-style:none;padding:0}li,#antre p,#peg>div{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
-[hidden]{display:none!important}nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px;background:var(--card);border-top:1px solid var(--line)}
-nav{overflow-x:auto}nav button{flex:1 0 auto;width:auto;font-size:12px;padding:10px 2px;background:none;color:var(--ink)}nav button[aria-current=true]{background:#2567bd;color:#fff}
-#kam{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px}#video{width:100%;max-height:70vh;transform:scaleX(-1)}
-</style></head><body><main>
-<h1>GeoFace Pro</h1><select id="tema" aria-label="Tema"><option value="gelap">Gelap</option><option value="redup">Redup</option><option value="terang">Terang</option></select>
-<form id="f"><input id="nip" placeholder="NIP" required><input id="sandi" type="password" placeholder="Kata sandi" required><button>Masuk</button></form>
-<div id="app" hidden><p id="nama"></p><section id="v-absen"><h2>Absen</h2><div id="jam"></div><p id="info"></p><button id="absen">Absen</button><button type="button" id="daftarW">Daftarkan wajah (sekali)</button><h2>Lembur</h2><input id="uraian" placeholder="Uraian pekerjaan lembur"><button type="button" id="lembur">Mulai lembur</button><ul id="riwL"></ul>
-<details><summary>Ganti sandi</summary><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" required><button>Simpan sandi</button></form></details><button id="keluar">Keluar</button></section>
-<section id="v-aju" hidden><h2>Pengajuan</h2><form id="aju"><select name="jenis" aria-label="Jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select>
-<label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label>
-<input name="alasan" placeholder="Alasan" required><select name="jenisTujuan" aria-label="Jenis tujuan dinas"><option>Kota</option><option>Site</option></select>
-<input name="tujuan" placeholder="Nama kota/site (khusus dinas)"><label>Surat (JPG/PNG/PDF)<input name="surat" type="file" accept=".jpg,.jpeg,.png,.pdf"></label><button>Kirim pengajuan</button></form>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GeoFace Pro</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css"><script src="js/brand.js"></script>
+<script>try{var t=localStorage.getItem('tema');document.documentElement.dataset.t=/^(gelap|redup|terang)$/.test(t)?t:'gelap'}catch(e){document.documentElement.dataset.t='gelap'}</script>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="top-in">
+  <div class="brand"><img class="logo" id="brandLogo" src="assets/logo.jpg" alt="Logo" width="36" height="36"><b id="brandNama">GeoFace Pro</b><span class="chip">WIT</span></div>
+  <nav id="nav" aria-label="Navigasi utama" hidden>
+    <button type="button" data-v="lap" id="navLap" hidden><svg class="ic"><use href="#i-dash"/></svg>Dashboard</button>
+    <button type="button" data-v="absen"><svg class="ic"><use href="#i-face"/></svg>Absensi</button>
+    <button type="button" data-v="lem"><svg class="ic"><use href="#i-clock"/></svg>Lembur</button>
+    <button type="button" data-v="aju"><svg class="ic"><use href="#i-file"/></svg>Pengajuan</button>
+    <button type="button" data-v="riw"><svg class="ic"><use href="#i-hist"/></svg>Riwayat</button>
+    <button type="button" data-v="acc" id="navAcc" hidden><svg class="ic"><use href="#i-check"/></svg>Persetujuan</button>
+    <button type="button" data-v="adm" id="navAdm" hidden><svg class="ic"><use href="#i-users"/></svg>Admin</button>
+  </nav>
+  <div class="right">
+    <div class="temas" role="group" aria-label="Tema tampilan">
+      <button type="button" data-tema="gelap" aria-pressed="false" aria-label="Tema Gelap"><svg class="ic"><use href="#i-moon"/></svg><span>Gelap</span></button>
+      <button type="button" data-tema="redup" aria-pressed="false" aria-label="Tema Redup"><svg class="ic"><use href="#i-cloud"/></svg><span>Redup</span></button>
+      <button type="button" data-tema="terang" aria-pressed="false" aria-label="Tema Terang"><svg class="ic"><use href="#i-sun"/></svg><span>Terang</span></button>
+    </div>
+    <div class="prof" id="akun" hidden>
+      <button type="button" id="profBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu akun"><span class="av" id="avatar">?</span><span class="nm" id="nama"></span><svg class="ic"><use href="#i-down"/></svg></button>
+      <div class="menu" id="profMenu" hidden><button type="button" id="bukaSandi">Ganti sandi</button><button type="button" id="keluar">Keluar</button></div>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<form id="f">
+  <div class="login-head"><img class="logo" id="loginLogo" src="assets/logo.jpg" alt="" width="64" height="64"><h1 id="loginNama">GeoFace Pro</h1><p id="loginTag">Absensi Wajah &amp; GPS</p></div>
+  <label>NIP<input id="nip" placeholder="Masukkan NIP" autocomplete="username" required></label>
+  <label>Kata sandi<input id="sandi" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required></label>
+  <button class="btn big">Masuk</button>
+</form>
+
+<div id="app" hidden>
+
+<section id="v-absen" class="page">
+  <div class="pagehead"><div><h2 id="sapa">Halo</h2><p>Absen dengan wajah dan lokasi Anda. Jam yang dicatat adalah jam server.</p></div></div>
+  <div class="grid2">
+    <div class="card hero stack"><div><p id="tgl"></p><div id="jam"></div></div><p id="info" class="muted"></p>
+      <button id="absen" class="btn big"><svg class="ic"><use href="#i-cam"/></svg><span id="absenT">Absen masuk</span></button></div>
+    <div class="card stack"><h3>Hari ini</h3>
+      <div class="stats"><div class="stat"><small>Masuk</small><b id="stMasuk">–</b></div><div class="stat"><small>Pulang</small><b id="stPulang">–</b></div><div class="stat"><small>Status</small><b id="stStatus">–</b></div></div>
+      <div class="stats dua"><div class="stat"><small>Jarak ke kantor</small><b id="jarakVal">–</b></div><div class="stat"><small>Akurasi GPS</small><b id="akurVal">–</b></div></div>
+      <p class="note" id="jarakNote"></p><button type="button" id="cekJarak" class="btn gh sm" hidden>Cek jarak ke kantor</button>
+      <p class="note">Pastikan GPS aktif dan wajah terlihat jelas di kamera. Wajah dan lokasi diperiksa oleh server.</p>
+      <button type="button" id="daftarW" class="btn gh">Daftarkan wajah (sekali)</button></div>
+  </div>
 </section>
-<section id="v-riw" hidden><h2>Riwayat absen</h2><ul id="riwA"></ul><h2>Riwayat pengajuan</h2><ul id="riw"></ul></section>
-<section id="v-acc" hidden><h2>Persetujuan</h2><div id="antre"></div><h2>Lembur</h2><div id="antreL"></div></section>
-<section id="v-adm" hidden><h2>Admin</h2><form id="tambah"><input name="nip" placeholder="NIP" required><input name="nama" placeholder="Nama" required><button>Tambah pegawai</button></form>
-<p id="hasil" role="status"></p><div id="peg"></div>
-<h3>Titik kantor</h3><label>Radius (m)<input id="radius" type="number" value="50"></label><label>Batas akurasi (m)<input id="akurasi" type="number" value="30"></label><button type="button" id="lokasi">Pakai lokasi saya</button></section>
-<section id="v-lap" hidden><h2>Dashboard</h2><p id="ringkas"></p><label>Dari<input type="date" id="dari"></label><label>Sampai<input type="date" id="sampai"></label><button type="button" id="tampilkan">Tampilkan</button><div id="grafik"></div>
-<h2>Unduh laporan</h2><input id="instansi" placeholder="Nama instansi"><label>Logo (PNG/JPG, opsional)<input type="file" id="logo" accept="image/png,image/jpeg"></label><button type="button" id="xlsx">Unduh Excel</button><button type="button" id="pdf">Unduh PDF</button></section>
-<nav><button type="button" data-v="absen">Absen</button><button type="button" data-v="aju">Pengajuan</button><button type="button" data-v="riw">Riwayat</button><button type="button" data-v="acc" id="navAcc" hidden>Persetujuan</button><button type="button" data-v="adm" id="navAdm" hidden>Admin</button><button type="button" data-v="lap" id="navLap" hidden>Dashboard</button></nav></div>
-<p id="msg" role="status"></p><div id="kam" hidden><video id="video" playsinline muted></video><button type="button" id="jepret">Ambil foto</button><button type="button" id="batal">Batal</button></div></main>
+
+<section id="v-lem" class="page" hidden>
+  <div class="pagehead"><div><h2>Lembur</h2><p>Mulai dan selesai lembur dengan lokasi dan foto wajah. Lembur menunggu persetujuan atasan.</p></div></div>
+  <div class="grid2">
+    <div class="card stack"><h3>Catat lembur</h3><input id="uraian" placeholder="Uraian pekerjaan lembur"><button type="button" id="lembur" class="btn big">Mulai lembur</button>
+      <p class="note">Lembur dapat dimulai setelah pukul 16.00 pada hari kerja, atau kapan saja pada hari libur.</p></div>
+    <div class="card"><h3>Riwayat lembur</h3><ul class="list" id="riwL"></ul></div>
+  </div>
+</section>
+
+<section id="v-aju" class="page" hidden>
+  <div class="pagehead"><div><h2>Pengajuan</h2><p>Sakit, cuti, izin, dan perjalanan dinas.</p></div></div>
+  <div class="grid21">
+    <div class="card"><form id="aju">
+      <label>Jenis<select name="jenis"><option>Sakit</option><option>Cuti</option><option>Izin Terlambat</option><option>Izin Tidak Masuk</option><option>Izin Setengah Hari</option><option>Perjalanan Dinas</option></select></label>
+      <div class="cols"><label>Mulai<input name="mulai" type="date" required></label><label>Selesai<input name="selesai" type="date" required></label></div>
+      <label>Alasan<input name="alasan" placeholder="Alasan" required></label>
+      <div class="cols" id="blokDinas" hidden><label>Jenis tujuan dinas<select name="jenisTujuan"><option>Kota</option><option>Site</option></select></label><label>Nama kota/site<input name="tujuan" placeholder="Nama kota atau site"></label></div>
+      <label>Surat (JPG/PNG/PDF, maks. 5 MB)<input name="surat" type="file" accept=".jpg,.jpeg,.png,.pdf"></label>
+      <button class="btn">Kirim pengajuan</button></form></div>
+    <div class="card stack"><h3>Ketentuan</h3><p class="note">Sakit, Cuti, dan Perjalanan Dinas wajib melampirkan surat. Pengajuan yang tanggalnya bertumpuk dengan pengajuan lain akan ditolak. Status awal selalu Menunggu persetujuan atasan.</p></div>
+  </div>
+</section>
+
+<section id="v-riw" class="page" hidden>
+  <div class="pagehead"><div><h2>Riwayat</h2><p>Absen dan pengajuan Anda.</p></div></div>
+  <div class="grid2"><div class="card"><h3>Riwayat absen</h3><ul class="list" id="riwA"></ul></div><div class="card"><h3>Riwayat pengajuan</h3><ul class="list" id="riw"></ul></div></div>
+</section>
+
+<section id="v-acc" class="page" hidden>
+  <div class="pagehead"><div><h2>Persetujuan</h2><p>Pengajuan dan lembur yang menunggu keputusan Anda.</p></div></div>
+  <div class="grid2"><div class="card"><h3>Pengajuan</h3><div id="antre" class="lst"></div></div><div class="card"><h3>Lembur</h3><div id="antreL" class="lst"></div></div></div>
+</section>
+
+<section id="v-adm" class="page" hidden>
+  <div class="pagehead"><div><h2>Admin</h2><p>Kelola pegawai dan titik kantor.</p></div></div>
+  <p id="hasil" role="status" class="note"></p>
+  <div class="grid21">
+    <div class="card"><h3>Pegawai</h3><div id="peg" class="lst"></div></div>
+    <div class="stack">
+      <div class="card"><h3>Tambah pegawai</h3><form id="tambah"><input name="nip" placeholder="NIP" required><input name="nama" placeholder="Nama" required><button class="btn">Tambah pegawai</button></form></div>
+      <div class="card"><h3>Titik kantor</h3><form onsubmit="return false"><label>Radius (m)<input id="radius" type="number" value="50"></label><label>Batas akurasi (m)<input id="akurasi" type="number" value="30"></label><button type="button" id="lokasi" class="btn gh">Pakai lokasi saya</button></form></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-lap" class="page" hidden>
+  <div class="pagehead"><div><h2>Dashboard</h2><p id="ringkas"></p></div>
+    <div class="filters"><label>Dari<input type="date" id="dari"></label><label>Sampai<input type="date" id="sampai"></label><button type="button" id="tampilkan" class="btn">Tampilkan</button></div></div>
+  <div class="row"><button type="button" class="btn gh sm" id="rHari">Hari ini</button><button type="button" class="btn gh sm" id="r7">7 hari</button><button type="button" class="btn gh sm" id="r30">30 hari</button><button type="button" class="btn gh sm" id="rBulan">Bulan ini</button></div>
+  <div id="kpi" class="kpis"></div>
+  <div class="grid21">
+    <div class="card"><h3 id="papanJudul">Papan kehadiran</h3><div id="papan" class="papan"></div><div id="legend" class="legend"></div></div>
+    <div class="card"><h3>Komposisi status</h3><div id="donat" class="donat"></div></div>
+  </div>
+  <div class="card"><h3>Tren kehadiran harian</h3><div id="grafik"></div></div>
+  <div class="card"><h3>Rincian</h3>
+    <div class="tools"><input id="cari" type="search" placeholder="Cari nama atau NIP" aria-label="Cari nama atau NIP"><select id="fSt" aria-label="Filter status"><option value="">Semua status</option><option value="ok">Tepat waktu</option><option value="late">Terlambat</option><option value="dinas">Dinas</option><option value="izin">Sakit/Cuti/Izin</option><option value="absen">Tidak hadir</option><option value="libur">Libur</option></select></div>
+    <div class="tblwrap"><table id="tbl"></table></div><div class="pager" id="pager"></div></div>
+  <div class="card"><h3>Unduh laporan</h3>
+    <div class="grid2"><div class="stack"><label>Nama instansi<input id="instansi" placeholder="Nama instansi"></label>
+      <label>Logo (PNG/JPG, opsional)<input type="file" id="logo" accept="image/png,image/jpeg"></label>
+      <div class="row"><img id="logoPrev" class="logoprev" alt="Logo laporan" hidden><button type="button" class="btn gh sm" id="logoHapus" hidden>Hapus logo</button></div></div>
+      <div class="stack"><label>Nama penanda tangan<input id="ttdNama" placeholder="Nama pejabat"></label><label>NIP penanda tangan<input id="ttdNip" placeholder="NIP"></label>
+        <p class="note">Instansi, logo, dan penanda tangan tersimpan di perangkat ini.</p></div></div>
+    <div class="row" style="margin-top:12px"><button type="button" id="xlsx" class="btn">Unduh Excel</button><button type="button" id="pdf" class="btn gh">Unduh PDF</button></div></div>
+</section>
+
+</div>
+</main>
+
+<p id="msg" role="status"></p>
+<div id="kam" hidden><div class="vwrap"><video id="video" playsinline muted></video><div class="faceframe"></div></div><div class="row"><button type="button" id="jepret" class="btn">Ambil foto</button><button type="button" id="batal" class="btn gh">Batal</button></div></div>
+<dialog id="dlgSandi"><h3>Ganti sandi</h3><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" autocomplete="current-password" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" autocomplete="new-password" required>
+<div class="row"><button class="btn">Simpan sandi</button><button type="button" class="btn gh" id="tutupSandi">Batal</button></div></form></dialog>
+
 <script src="js/config.js"></script><script>
 const $=id=>document.getElementById(id);
 let s=JSON.parse(sessionStorage.getItem('gf')||'null');
+(function(){const b=window.BRAND||{};const nama=b.NAMA||'GeoFace Pro';document.title=nama;
+  ['brandLogo','loginLogo'].forEach(i=>{if(b.LOGO)$(i).src=b.LOGO});$('brandNama').textContent=$('loginNama').textContent=nama;
+  $('loginTag').textContent=(b.INSTANSI?b.INSTANSI+' · ':'')+(b.TAGLINE||'')})();
+const VIEWS=['absen','lem','aju','riw','acc','adm','lap'];
 async function api(body){
   if(body.foto)body.wajah=wajahTerakhir;
   const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   const j=await r.json(); if(!j.ok) throw new Error(j.message); return j.data;
 }
 function simpan(){sessionStorage.setItem('gf',JSON.stringify(s))}
+function nipSaya(){try{return String(JSON.parse(atob(s.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).nip)}catch(e){return''}}
 function tampil(){
-  $('f').hidden=!!s; $('app').hidden=!s; if(!s)return;
-  const h=s.hari;
-  $('nama').textContent=s.nama;
-  $('info').textContent=h.masuk?`Masuk ${h.masuk}, pulang ${h.pulang||'-'}, ${h.status}${h.terlambat?' '+h.terlambat+' menit':''}`:'Belum absen hari ini';
-  $('absen').textContent=h.masuk?'Absen pulang':'Absen masuk'; $('absen').disabled=!!h.pulang;
+  $('f').hidden=!!s; $('app').hidden=!s; $('nav').hidden=$('akun').hidden=!s; if(!s)return;
+  const h=s.hari||{};
+  $('nama').textContent=s.nama;$('avatar').textContent=String(s.nama||'?').trim().charAt(0).toUpperCase();
+  $('sapa').textContent='Halo, '+String(s.nama||'').split(' ')[0];
+  $('info').textContent=h.masuk?`${h.status||''}${h.terlambat?' · terlambat '+h.terlambat+' menit':''}${h.pulangCepat?' · pulang cepat '+h.pulangCepat+' menit':''}`:'Belum absen hari ini';
+  $('stMasuk').textContent=h.masuk||'–';$('stPulang').textContent=h.pulang||'–';$('stStatus').textContent=h.status||'–';
+  $('absenT').textContent=h.masuk?'Absen pulang':'Absen masuk'; $('absen').disabled=!!h.pulang;
 }
 async function jalankan(btn,fn){btn.disabled=true;$('msg').textContent='Memproses…';try{await fn();$('msg').textContent='';tampil()}catch(e){$('msg').textContent=e.message}finally{btn.disabled=!!(btn.id==='absen'&&s&&s.hari.pulang)}}
-$('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan();cekPeran()})};
-$('absen').onclick=e=>(!s.hari.masuk||confirm('Absen pulang sekarang?'))&&jalankan(e.target,async()=>{
-  const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Izinkan akses lokasi.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+$('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan();cekPeran();siapJarak()})};
+$('absen').onclick=e=>(!s.hari.masuk||confirm('Absen pulang sekarang?'))&&jalankan(e.currentTarget,async()=>{
+  const p=await ambilPosisi();
   const foto=await ambilFoto(p);
-  s.hari=await api({action:'absen',foto,token:s.token,lat:p.coords.latitude,lon:p.coords.longitude,akurasi:p.coords.accuracy});simpan();
+  s.hari=await api({action:'absen',jenis:s.hari.masuk?'pulang':'masuk',foto,token:s.token,lat:p.coords.latitude,lon:p.coords.longitude,akurasi:p.coords.accuracy});simpan();
 });
-function isi(id,teks){$(id).replaceChildren(...(teks.length?teks:['Belum ada data']).map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
-function daftar(d){isi('riw',d.map(x=>`${x.jenis}, ${x.mulai} s.d. ${x.selesai}${x.tujuan?' ('+x.tujuan+')':''}: ${x.status}`))}
-function gambarRiwayat(d){isi('riwA',d.absen.map(x=>`${x.tgl}: masuk ${x.masuk}, pulang ${x.pulang||'-'}, ${x.status}`));daftar(d.aju)}
+/* ---------- komponen tampilan ---------- */
+function kelas(st){st=String(st||'');if(/^(Hadir|Disetujui)$/.test(st))return'b-ok';if(/Terlambat|Menunggu|Berjalan/.test(st))return'b-late';if(/Dinas/.test(st))return'b-travel';if(/^(Sakit|Cuti|Izin|Selesai)/.test(st))return'b-info';if(/Libur/.test(st))return'b-libur';return'b-bad'}
+function isi(id,arr){
+  const el=$(id);
+  if(!arr.length){const li=document.createElement('li');li.className='kosong';li.textContent='Belum ada data';el.replaceChildren(li);return}
+  el.replaceChildren(...arr.map(x=>{const li=document.createElement('li');
+    if(typeof x==='string'){li.textContent=x;return li}
+    const t=document.createElement('span');t.className='t';t.textContent=x.t;li.append(t);
+    if(x.badge){const b=document.createElement('span');b.className='badge '+kelas(x.badge);b.textContent=x.badge;li.append(b)}
+    if(x.s){const k=document.createElement('span');k.className='s';k.textContent=x.s;li.append(k)}
+    return li}))
+}
+function kartu(t,sub,aks){
+  const el=document.createElement('div');el.className='item';
+  const a=document.createElement('p');a.className='t';a.textContent=t;const b=document.createElement('p');b.className='s';b.textContent=sub;el.append(a,b);
+  if(aks&&aks.length){const r=document.createElement('div');r.className='acts';aks.forEach(([txt,cls,fn])=>{const k=document.createElement('button');k.type='button';k.className='btn sm '+cls;k.textContent=txt;k.onclick=fn;r.append(k)});el.append(r)}
+  return el}
+function kosong(el,teks){const d=document.createElement('p');d.className='kosong';d.textContent=teks;el.replaceChildren(d)}
+function daftar(d){isi('riw',d.map(x=>({t:x.jenis+(x.tujuan?' · '+x.tujuan:''),s:`${x.mulai} s.d. ${x.selesai}`,badge:x.status})))}
+function gambarRiwayat(d){isi('riwA',d.absen.map(x=>({t:x.tgl,s:`Masuk ${x.masuk||'–'} · Pulang ${x.pulang||'–'}${x.pulangCepat?' · pulang cepat '+x.pulangCepat+' menit':''}`,badge:x.status})));daftar(d.aju)}
 async function buka(v){
-  ['absen','aju','riw','acc','adm','lap'].forEach(x=>$('v-'+x).hidden=x!==v);
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  if(v==='absen')siapJarak();else berhentiPantau();
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   $('msg').textContent='';scrollTo(0,0);
   if(v==='lap'&&s)return muatLaporan();
   if(v==='adm'&&s)return kelola({op:'daftar'});
-  if(v==='acc'&&s)return muatAntrean({action:'antrean'});
+  if(v==='acc'&&s){antreanL({op:'antrean'});return muatAntrean({action:'antrean'})}
   if(v!=='riw'||!s)return;
   if(s.riw)gambarRiwayat(s.riw);else{isi('riwA',['Memuat…']);isi('riw',['Memuat…'])}
   const sesi=s;
   try{const d=await api({action:'riwayatSemua',token:sesi.token});if(s!==sesi)return;s.riw=d;simpan();gambarRiwayat(d)}catch(e){$('msg').textContent=e.message}
 }
 async function muatAntrean(body){
-  const el=$('antre');el.textContent='Memproses…';
+  const el=$('antre');kosong(el,'Memproses…');
   try{
-    const d=await api({...body,token:s.token});el.textContent=d.length?'':'Tidak ada pengajuan menunggu.';
-    d.forEach(x=>{const p=document.createElement('p');p.textContent=`${x.nama}: ${x.jenis}, ${x.mulai} s.d. ${x.selesai}. ${x.alasan}${x.tujuan?' (Tujuan: '+x.tujuan+')':''}`;el.append(p);
-      ['Disetujui','Ditolak'].forEach(k=>{const b=document.createElement('button');b.textContent=k==='Disetujui'?'Setujui':'Tolak';b.onclick=()=>{if(confirm(b.textContent+' pengajuan '+x.nama+'?'))muatAntrean({action:'putuskan',id:x.id,putusan:k})};el.append(b)})});
-  }catch(e){el.textContent=e.message}
+    const d=await api({...body,token:s.token});if(!d.length)return kosong(el,'Tidak ada pengajuan menunggu.');
+    el.replaceChildren(...d.map(x=>kartu(`${x.nama} · ${x.jenis}`,`${x.mulai} s.d. ${x.selesai}. ${x.alasan}${x.tujuan?' (Tujuan: '+x.tujuan+')':''}`,
+      [['Setujui','ok',()=>confirm('Setujui pengajuan '+x.nama+'?')&&muatAntrean({action:'putuskan',id:x.id,putusan:'Disetujui'})],
+       ['Tolak','no',()=>confirm('Tolak pengajuan '+x.nama+'?')&&muatAntrean({action:'putuskan',id:x.id,putusan:'Ditolak'})]])));
+  }catch(e){kosong(el,e.message)}
 }
 function cekPeran(){if(typeof muatLembur==='function')muatLembur();$('navAcc').hidden=$('navAdm').hidden=$('navLap').hidden=true;if(!s)return;const sesi=s;api({action:'peran',token:s.token}).then(a=>{if(s===sesi){$('navAcc').hidden=!a.atasan;$('navAdm').hidden=!a.admin;$('navLap').hidden=!(a.admin||a.atasan)}}).catch(()=>{})}
 async function kelola(body){
   $('hasil').textContent='Memproses…';
   try{
     const d=await api({...body,action:'kelola',token:s.token});$('hasil').textContent=d.pesan||'';
-    if(d.pegawai)$('peg').replaceChildren(...d.pegawai.map(x=>{const el=document.createElement('div'),p=document.createElement('p');p.textContent=`${x.nip} · ${x.nama} · ${x.aktif==='Ya'?'Aktif':'Nonaktif'}`;el.append(p);
-      [['wajah','Reset wajah'],['reset','Reset sandi'],['aktif',x.aktif==='Ya'?'Nonaktifkan':'Aktifkan']].forEach(([op,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(confirm(t+' '+x.nip+'?'))kelola({op,nip:x.nip})};el.append(b)});return el}));
+    if(d.pegawai){const saya=nipSaya();$('peg').replaceChildren(...d.pegawai.map(x=>{
+      const act=(op,t,cls)=>[t,cls,()=>confirm(t+' '+x.nip+'?')&&kelola({op,nip:x.nip})],punya=String(x.nip)===saya,aktif=x.aktif==='Ya';
+      const aks=[act('wajah','Reset wajah','gh')];
+      if(!punya)aks.push(act('reset','Reset sandi','gh'),act('aktif',aktif?'Nonaktifkan':'Aktifkan',aktif?'no':'ok'));
+      return kartu(x.nama+(punya?' (Anda)':''),`${x.nip} · ${aktif?'Aktif':'Nonaktif'}`,aks)}))}
     return true;
   }catch(e){$('hasil').textContent=e.message}
 }
 $('tambah').onsubmit=async e=>{e.preventDefault();const f=e.target,b=e.submitter;b.disabled=true;if(await kelola({...Object.fromEntries(new FormData(f)),op:'tambah'}))f.reset();b.disabled=false};
 $('lokasi').onclick=()=>{if(!confirm('Jadikan posisi Anda sekarang sebagai titik kantor?'))return;$('hasil').textContent='Membaca lokasi…';
   navigator.geolocation.getCurrentPosition(p=>kelola({op:'lokasi',lat:p.coords.latitude,lon:p.coords.longitude,radius:+$('radius').value,akurasi:+$('akurasi').value}),()=>$('hasil').textContent='Izinkan akses lokasi.',{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
-$('ganti').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{s=await api({...Object.fromEntries(new FormData(f)),action:'gantiSandi',token:s.token});f.reset();simpan();alert('Sandi diganti.')})};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.v));
+$('ganti').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{s=await api({...Object.fromEntries(new FormData(f)),action:'gantiSandi',token:s.token});f.reset();simpan();$('dlgSandi').close();alert('Sandi diganti.')})};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>buka(b.dataset.v));
+/* form pengajuan: kolom tujuan hanya untuk Perjalanan Dinas */
+const dinas=()=>{const d=$('aju').jenis.value==='Perjalanan Dinas';$('blokDinas').hidden=!d;$('aju').tujuan.required=d};
+$('aju').jenis.onchange=dinas;dinas();
 $('aju').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{
   const d=Object.fromEntries(new FormData(f)),x=f.surat.files[0];delete d.surat;
   if(x){if(x.size>5e6)throw new Error('Lampiran maks. 5 MB.');d.file={tipe:x.type,data:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(x)})}}
-  await api({...d,action:'ajukan',token:s.token});f.reset();delete s.riw;simpan();await buka('riw');
+  await api({...d,action:'ajukan',token:s.token});f.reset();dinas();delete s.riw;simpan();await buka('riw');
 })};
 async function ambilFoto(p){
   let alir;
@@ -106,15 +251,51 @@ async function ambilFoto(p){
     $('jepret').disabled=true;try{wajahTerakhir=await bacaWajah(v)}catch(e){wajahTerakhir=null}finally{$('jepret').disabled=false}
     const c=document.createElement('canvas'),x=c.getContext('2d');c.width=480;c.height=Math.round(480*v.videoHeight/v.videoWidth);
     x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,c.height-80,480,80);x.fillStyle='#fff';x.font='15px sans-serif';
-    const nip=JSON.parse(atob(s.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).nip;
-    [`${s.nama} (${nip})`,new Date().toLocaleString('id-ID',{timeZone:'Asia/Jayapura',dateStyle:'full',timeStyle:'medium'})+' WIT',`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`].forEach((t,i)=>x.fillText(t,10,c.height-56+i*21,460));
+    [`${s.nama} (${nipSaya()})`,new Date().toLocaleString('id-ID',{timeZone:'Asia/Jayapura',dateStyle:'full',timeStyle:'medium'})+' WIT',`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`].forEach((t,i)=>x.fillText(t,10,c.height-56+i*21,460));
     return c.toDataURL('image/jpeg',.7).split(',')[1];
   }finally{alir.getTracks().forEach(t=>t.stop());$('kam').hidden=true}
 }
-setInterval(()=>$('jam').textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jayapura'}),1000);
-$('keluar').onclick=()=>{$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();s=null;$('antre').replaceChildren();$('peg').replaceChildren();$('hasil').textContent='';$('ganti').reset();$('navAcc').hidden=$('navAdm').hidden=$('navLap').hidden=true;sessionStorage.removeItem('gf');tampil()};
-$('tema').onchange=e=>{document.documentElement.dataset.t=e.target.value;localStorage.setItem('tema',e.target.value)};
-$('tema').value=localStorage.getItem('tema')||'gelap';$('tema').onchange({target:$('tema')});
-buka('absen');cekPeran();
-if(s){tampil();api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
+function tik(){const d=new Date();$('jam').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jayapura'}).replace(/\./g,':');$('tgl').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jayapura',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · WIT'}
+tik();setInterval(tik,1000);
+$('keluar').onclick=()=>{kantor=null;pos=null;berhentiPantau();$('profMenu').hidden=true;$('riw').replaceChildren();$('riwA').replaceChildren();buka('absen');$('aju').reset();dinas();s=null;$('antre').replaceChildren();$('peg').replaceChildren();$('hasil').textContent='';$('ganti').reset();$('navAcc').hidden=$('navAdm').hidden=$('navLap').hidden=true;sessionStorage.removeItem('gf');tampil()};
+/* jarak ke kantor secara langsung (data kantor dari aksi "kantor"; bila backend lama, bagian ini diam saja) */
+let kantor=null,pos=null,pantau=null;
+const jarakM=(a,b,c,d)=>{const k=Math.PI/180,h=Math.sin((c-a)*k/2)**2+Math.cos(a*k)*Math.cos(c*k)*Math.sin((d-b)*k/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
+const kecil=t=>{const e=document.createElement('small');e.textContent=t;return e};
+function gambarJarak(){
+  const jv=$('jarakVal'),av=$('akurVal');jv.className=av.className='';
+  if(!kantor||!kantor.ada||!pos){jv.textContent=av.textContent='–';$('jarakNote').textContent=kantor&&!kantor.ada?'Titik kantor belum diatur oleh admin.':'';return}
+  const j=Math.round(jarakM(kantor.lat,kantor.lon,pos.coords.latitude,pos.coords.longitude)),a=Math.round(pos.coords.accuracy);
+  jv.replaceChildren(j+' m',kecil(' / '+kantor.radius+' m'));jv.className=j<=kantor.radius?'ok':'bad';
+  av.replaceChildren('±'+a+' m',kecil(' / '+kantor.akurasi+' m'));av.className=a<=kantor.akurasi?'ok':'bad';
+  $('jarakNote').textContent=j>kantor.radius?'Anda di luar radius kantor.':a>kantor.akurasi?'Akurasi GPS lemah. Pindah ke tempat terbuka.':'';
+}
+// Pakai fix hasil pantauan bila masih baru (<10 dtk); bila tidak ada, minta posisi segar
+function ambilPosisi(){
+  if(pos&&Date.now()-pos.timestamp<10000)return Promise.resolve(pos);
+  return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Izinkan akses lokasi.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+}
+function berhentiPantau(){if(pantau!==null&&navigator.geolocation){navigator.geolocation.clearWatch(pantau)}pantau=null}
+function mulaiPantau(){
+  if(!navigator.geolocation||pantau!==null)return;$('cekJarak').hidden=true;
+  pantau=navigator.geolocation.watchPosition(p=>{pos=p;gambarJarak()},()=>{berhentiPantau();$('cekJarak').hidden=false;$('jarakNote').textContent='Izinkan akses lokasi untuk melihat jarak.'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+async function siapJarak(){
+  if(!s)return;
+  if(!kantor){try{kantor=await api({action:'kantor',token:s.token})}catch(e){}}
+  gambarJarak();if(!kantor||!kantor.ada)return;
+  try{const r=await navigator.permissions.query({name:'geolocation'});if(r.state==='granted')return mulaiPantau()}catch(e){}
+  $('cekJarak').hidden=pantau!==null;
+}
+$('cekJarak').onclick=mulaiPantau;
+/* menu profil, dialog sandi, tema */
+const tutupMenu=()=>{$('profMenu').hidden=true;$('profBtn').setAttribute('aria-expanded','false')};
+$('profBtn').onclick=e=>{e.stopPropagation();const b=$('profMenu').hidden;$('profMenu').hidden=!b;$('profBtn').setAttribute('aria-expanded',String(b))};
+document.addEventListener('click',e=>{if(!e.target.closest('#akun'))tutupMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupMenu()});
+$('bukaSandi').onclick=()=>{tutupMenu();$('dlgSandi').showModal()};$('tutupSandi').onclick=()=>$('dlgSandi').close();
+function setTema(t){document.documentElement.dataset.t=t;try{localStorage.setItem('tema',t)}catch(e){}document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tema===t)))}
+document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>setTema(b.dataset.tema));setTema(document.documentElement.dataset.t||'gelap');
+buka('absen');cekPeran();tampil();
+if(s){api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
 </script><script src="js/laporan.js"></script><script src="js/lembur.js"></script><script src="js/wajah.js"></script></body></html>
