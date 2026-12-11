@@ -10,7 +10,7 @@
 
   const el = document.createElement('div');
   el.id = 'robot'; el.setAttribute('aria-hidden', 'true'); el.hidden = true;
-  el.innerHTML = '<div class="rb-bub" hidden></div><div class="rb-tilt"><img class="rb-img" src="assets/robot-mini.png" alt="" width="240" height="249" draggable="false" decoding="async"></div>';
+  el.innerHTML = '<div class="rb-bub" hidden></div><div class="rb-tilt"><img class="rb-img" src="assets/robot-mini.png" alt="" width="200" height="212" draggable="false" decoding="async"></div>';
   document.body.appendChild(el);
   const bub = el.querySelector('.rb-bub'), tilt = el.querySelector('.rb-tilt');
 
@@ -44,7 +44,7 @@
   const batas = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function hitungRumah() {
-    S.ukuran = window.innerWidth < 600 ? 56 : 68;
+    S.ukuran = window.innerWidth < 600 ? 44 : 54;
     el.style.setProperty('--rb', S.ukuran + 'px');
     const nav = $('nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;
     const bawah = r && r.top > window.innerHeight / 2 ? window.innerHeight - r.top + 10 : 22;
