@@ -37,6 +37,7 @@
       <button type="button" data-tema="redup" aria-pressed="false" aria-label="Tema Redup"><svg class="ic"><use href="#i-cloud"/></svg><span>Redup</span></button>
       <button type="button" data-tema="terang" aria-pressed="false" aria-label="Tema Terang"><svg class="ic"><use href="#i-sun"/></svg><span>Terang</span></button>
     </div>
+    <button type="button" id="botBtn" class="iconbtn" aria-pressed="false" aria-label="Robot pendamping" title="Robot pendamping"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4"/><circle cx="12" cy="3.2" r="1.2"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg></button>
     <div class="prof" id="akun" hidden>
       <button type="button" id="profBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu akun"><span class="av" id="avatar">?</span><span class="nm" id="nama"></span><svg class="ic"><use href="#i-down"/></svg></button>
       <div class="menu" id="profMenu" hidden><button type="button" id="bukaSandi">Ganti sandi</button><button type="button" id="keluar">Keluar</button></div>
@@ -139,8 +140,8 @@
 </main>
 
 <p id="msg" role="status"></p>
-<div id="kam" hidden><div class="vwrap"><video id="video" playsinline muted></video><div class="faceframe"></div></div><div class="row"><button type="button" id="jepret" class="btn">Ambil foto</button><button type="button" id="batal" class="btn gh">Batal</button></div></div>
-<dialog id="dlgSandi"><h3>Ganti sandi</h3><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" autocomplete="current-password" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" autocomplete="new-password" required>
+<div id="kam" hidden><div class="vwrap"><video id="video" playsinline muted></video><div class="faceframe" id="frame"></div></div><p id="kamInfo" class="kaminfo" role="status" hidden></p><div id="kamDot" class="dots" hidden></div><div class="row"><button type="button" id="jepret" class="btn">Ambil foto</button><button type="button" id="batal" class="btn gh">Batal</button></div></div>
+<dialog id="dlgSandi"><h3>Ganti sandi</h3><p id="sandiWajib" class="note" hidden>Demi keamanan, ganti sandi awal dari admin dengan sandi pilihan Anda sebelum memakai aplikasi.</p><form id="ganti"><input name="lama" type="password" placeholder="Sandi lama" autocomplete="current-password" required><input name="baru" type="password" placeholder="Sandi baru (min. 8, huruf+angka)" autocomplete="new-password" required><input name="ulang" type="password" placeholder="Ulangi sandi baru" autocomplete="new-password" required>
 <div class="row"><button class="btn">Simpan sandi</button><button type="button" class="btn gh" id="tutupSandi">Batal</button></div></form></dialog>
 
 <script src="js/config.js"></script><script>
@@ -150,11 +151,20 @@ let s=JSON.parse(sessionStorage.getItem('gf')||'null');
   ['brandLogo','loginLogo'].forEach(i=>{if(b.LOGO)$(i).src=b.LOGO});$('brandNama').textContent=$('loginNama').textContent=nama;
   $('loginTag').textContent=(b.INSTANSI?b.INSTANSI+' · ':'')+(b.TAGLINE||'')})();
 const VIEWS=['absen','lem','aju','riw','acc','adm','lap'];
+let tantanganTerakhir=null;
 async function api(body){
-  if(body.foto)body.wajah=wajahTerakhir;
-  const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  const j=await r.json(); if(!j.ok) throw new Error(j.message); return j.data;
+  if(body.foto||body.action==='daftarWajah'){body.wajah=wajahTerakhir;if(tantanganTerakhir)body.tantangan=tantanganTerakhir}
+  try{
+    const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!j.ok) throw new Error(j.message); return j.data;
+  }catch(e){
+    if(/^WAJIB_GANTI/.test(e.message)){if(s){s.wajibGanti=true;simpan()}paksaGanti();e.message='Ganti sandi dulu.'}
+    throw e;
+  }finally{if(body.tantangan)tantanganTerakhir=null}
 }
+/* sandi awal dari admin wajib diganti: dialog tidak bisa ditutup sampai berhasil */
+function paksaGanti(){$('sandiWajib').hidden=false;$('tutupSandi').hidden=true;if(!$('dlgSandi').open)$('dlgSandi').showModal()}
+$('dlgSandi').addEventListener('cancel',e=>{if(s&&s.wajibGanti)e.preventDefault()});
 function simpan(){sessionStorage.setItem('gf',JSON.stringify(s))}
 function nipSaya(){try{return String(JSON.parse(atob(s.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).nip)}catch(e){return''}}
 function tampil(){
@@ -167,7 +177,7 @@ function tampil(){
   $('absenT').textContent=h.masuk?'Absen pulang':'Absen masuk'; $('absen').disabled=!!h.pulang;
 }
 async function jalankan(btn,fn){btn.disabled=true;$('msg').textContent='Memproses…';try{await fn();$('msg').textContent='';tampil()}catch(e){$('msg').textContent=e.message}finally{btn.disabled=!!(btn.id==='absen'&&s&&s.hari.pulang)}}
-$('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan();cekPeran();siapJarak()})};
+$('f').onsubmit=e=>{e.preventDefault();jalankan(e.submitter,async()=>{s=await api({action:'login',nip:$('nip').value.trim(),sandi:$('sandi').value});$('sandi').value='';simpan();cekPeran();siapJarak();if(s.wajibGanti)paksaGanti()})};
 $('absen').onclick=e=>(!s.hari.masuk||confirm('Absen pulang sekarang?'))&&jalankan(e.currentTarget,async()=>{
   const p=await ambilPosisi();
   const foto=await ambilFoto(p);
@@ -231,7 +241,7 @@ async function kelola(body){
 $('tambah').onsubmit=async e=>{e.preventDefault();const f=e.target,b=e.submitter;b.disabled=true;if(await kelola({...Object.fromEntries(new FormData(f)),op:'tambah'}))f.reset();b.disabled=false};
 $('lokasi').onclick=()=>{if(!confirm('Jadikan posisi Anda sekarang sebagai titik kantor?'))return;$('hasil').textContent='Membaca lokasi…';
   navigator.geolocation.getCurrentPosition(p=>kelola({op:'lokasi',lat:p.coords.latitude,lon:p.coords.longitude,radius:+$('radius').value,akurasi:+$('akurasi').value}),()=>$('hasil').textContent='Izinkan akses lokasi.',{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
-$('ganti').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{s=await api({...Object.fromEntries(new FormData(f)),action:'gantiSandi',token:s.token});f.reset();simpan();$('dlgSandi').close();alert('Sandi diganti.')})};
+$('ganti').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,async()=>{const d=Object.fromEntries(new FormData(f));if(d.baru!==d.ulang)throw new Error('Pengulangan sandi baru tidak sama.');delete d.ulang;const wajib=s.wajibGanti;s=await api({...d,action:'gantiSandi',token:s.token});f.reset();simpan();$('sandiWajib').hidden=true;$('tutupSandi').hidden=false;$('dlgSandi').close();alert('Sandi diganti.');if(wajib){cekPeran();siapJarak()}})};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>buka(b.dataset.v));
 /* form pengajuan: kolom tujuan hanya untuk Perjalanan Dinas */
 const dinas=()=>{const d=$('aju').jenis.value==='Perjalanan Dinas';$('blokDinas').hidden=!d;$('aju').tujuan.required=d};
@@ -241,19 +251,42 @@ $('aju').onsubmit=e=>{e.preventDefault();const f=e.target;jalankan(e.submitter,a
   if(x){if(x.size>5e6)throw new Error('Lampiran maks. 5 MB.');d.file={tipe:x.type,data:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(x)})}}
   await api({...d,action:'ajukan',token:s.token});f.reset();dinas();delete s.riw;simpan();await buka('riw');
 })};
+const jedaMs=ms=>new Promise(r=>setTimeout(r,ms));
+/* tantangan gerakan wajah dari server; backend lama (tanpa aksi ini) atau fitur dimatikan: lewati */
+async function ambilTantangan(){
+  try{const t=await api({action:'tantangan',token:s.token});return t&&t.aktif?t:null}
+  catch(e){if(/Aksi tidak dikenal/.test(e.message))return null;throw e}
+}
 async function ambilFoto(p){
   let alir;
   try{alir=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}})}catch(e){throw new Error('Izinkan akses kamera.')}
-  const v=$('video');
+  const v=$('video'),flag={dibatalkan:false};
+  const ui={teks:t=>{$('kamInfo').textContent=t},titik:(n,k)=>{$('kamDot').replaceChildren(...Array.from({length:n},(_,i)=>{const d=document.createElement('i');d.className=i<k?'ok':i===k?'on':'';return d}));$('frame').classList.toggle('ok',k>=n)}};
   try{
     v.srcObject=alir;$('kam').hidden=false;await v.play();
-    await new Promise((ok,no)=>{$('jepret').onclick=()=>v.videoWidth&&ok();$('batal').onclick=()=>no(new Error('Dibatalkan.'))});
-    $('jepret').disabled=true;try{wajahTerakhir=await bacaWajah(v)}catch(e){wajahTerakhir=null}finally{$('jepret').disabled=false}
+    wajahTerakhir=null;tantanganTerakhir=null;
+    $('batal').onclick=()=>{flag.dibatalkan=true};
+    const t=await ambilTantangan();
+    if(t){
+      /* tantangan aktif: foto diambil otomatis setelah gerakan acak selesai, tanpa tombol ambil foto */
+      $('jepret').hidden=true;$('kamInfo').hidden=$('kamDot').hidden=false;
+      let galat,tt=t;
+      for(let k=0;k<3;k++){
+        if(k)tt=await ambilTantangan();
+        if(!tt)break;
+        try{wajahTerakhir=await Live.jalankan(v,tt,ui,flag);tantanganTerakhir=tt.token;galat=null;break}
+        catch(e){if(flag.dibatalkan||e.message==='Dibatalkan.')throw new Error('Dibatalkan.');galat=e;ui.teks(e.message+' Mencoba lagi…');await jedaMs(1500)}
+      }
+      if(galat)throw galat;
+    }else{
+      await new Promise((ok,no)=>{$('jepret').onclick=()=>v.videoWidth&&ok();$('batal').onclick=()=>no(new Error('Dibatalkan.'))});
+      $('jepret').disabled=true;try{wajahTerakhir=await bacaWajah(v)}catch(e){wajahTerakhir=null}finally{$('jepret').disabled=false}
+    }
     const c=document.createElement('canvas'),x=c.getContext('2d');c.width=480;c.height=Math.round(480*v.videoHeight/v.videoWidth);
     x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,c.height-80,480,80);x.fillStyle='#fff';x.font='15px sans-serif';
     [`${s.nama} (${nipSaya()})`,new Date().toLocaleString('id-ID',{timeZone:'Asia/Jayapura',dateStyle:'full',timeStyle:'medium'})+' WIT',`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`].forEach((t,i)=>x.fillText(t,10,c.height-56+i*21,460));
     return c.toDataURL('image/jpeg',.7).split(',')[1];
-  }finally{alir.getTracks().forEach(t=>t.stop());$('kam').hidden=true}
+  }finally{alir.getTracks().forEach(t=>t.stop());$('kam').hidden=true;$('jepret').hidden=false;$('kamInfo').hidden=$('kamDot').hidden=true;$('frame').classList.remove('ok')}
 }
 function tik(){const d=new Date();$('jam').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jayapura'}).replace(/\./g,':');$('tgl').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jayapura',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · WIT'}
 tik();setInterval(tik,1000);
@@ -297,5 +330,6 @@ $('bukaSandi').onclick=()=>{tutupMenu();$('dlgSandi').showModal()};$('tutupSandi
 function setTema(t){document.documentElement.dataset.t=t;try{localStorage.setItem('tema',t)}catch(e){}document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tema===t)))}
 document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>setTema(b.dataset.tema));setTema(document.documentElement.dataset.t||'gelap');
 buka('absen');cekPeran();tampil();
+if(s&&s.wajibGanti)paksaGanti();
 if(s){api({action:'status',token:s.token}).then(h=>{s.hari=h;simpan();tampil()}).catch(e=>$('msg').textContent=e.message)}
-</script><script src="js/laporan.js"></script><script src="js/lembur.js"></script><script src="js/wajah.js"></script></body></html>
+</script><script src="js/laporan.js"></script><script src="js/lembur.js"></script><script src="js/wajah.js"></script><script src="js/liveness.js"></script><script src="js/robot.js"></script></body></html>

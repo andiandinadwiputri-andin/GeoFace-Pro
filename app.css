@@ -194,3 +194,36 @@ dialog h3{margin-bottom:10px}
   h2{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* verifikasi gerakan wajah */
+#kam .kaminfo{color:#fff;font-weight:700;font-size:18px;text-align:center;min-height:2.6em;margin:0;max-width:420px}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:var(--accent)}.dots i.ok{background:var(--s-ok,#22c55e)}
+.faceframe.ok{border-color:var(--s-ok,#22c55e)}
+#dlgSandi .note{margin:0 0 10px}
+
+/* robot pendamping */
+.iconbtn{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:9999px;background:var(--bg);color:var(--muted);cursor:pointer;flex:none}
+.iconbtn:hover{color:var(--ink)}.iconbtn[aria-pressed=true]{background:var(--pri);color:var(--on-pri);border-color:transparent}
+#robot{position:fixed;left:0;top:0;z-index:45;width:var(--rb,64px);height:var(--rb,64px);pointer-events:none;will-change:transform}
+#robot[hidden]{display:none}
+#robot .rb-tilt{width:100%;height:100%;transform-origin:50% 85%;will-change:transform}
+#robot .rb-img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28));animation:rbmelayang 3.2s ease-in-out infinite;user-select:none}
+#robot.diam .rb-img{animation:none}
+@keyframes rbmelayang{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#robot .rb-bub{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-30%);width:max-content;max-width:min(200px,70vw);padding:8px 11px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:12.5px;font-weight:600;line-height:1.35;animation:rbmuncul .16s ease-out}
+#robot .rb-bub::after{content:"";position:absolute;left:30%;top:100%;width:10px;height:10px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translate(-50%,-50%) rotate(45deg)}
+#robot .rb-bub.bawah{bottom:auto;top:calc(100% + 8px)}
+#robot .rb-bub.bawah::after{top:0;border:0;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+#robot .rb-bub.kiri{left:auto;right:30%;transform:none}
+#robot .rb-bub.kiri::after{left:auto;right:12px;transform:translate(0,-50%) rotate(45deg)}
+@keyframes rbmuncul{from{opacity:0;margin-top:4px}to{opacity:1;margin-top:0}}
+@media (prefers-reduced-motion:reduce){#robot .rb-img{animation:none}#robot .rb-bub{animation:none}}
+
+/* layar sempit: header muat di 360 px walau ada tombol robot */
+@media (max-width:420px){
+  .top-in{padding:0 12px;gap:8px}
+  .brand{gap:8px}.brand b{font-size:16px}
+  .right{gap:6px}
+  .temas button{padding:6px 8px}
+  .iconbtn{width:32px;height:32px}
+}
