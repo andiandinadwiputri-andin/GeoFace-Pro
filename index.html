@@ -114,16 +114,42 @@
   </div>
 </section>
 
-<section id="v-lap" class="page" hidden>
-  <div class="pagehead"><div><h2>Dashboard</h2><p id="ringkas"></p></div>
+<section id="v-lap" class="page dash" hidden>
+  <div class="pagehead"><div><h2>Ringkasan Kehadiran</h2><p id="ringkas"></p></div>
     <div class="filters"><label>Dari<input type="date" id="dari"></label><label>Sampai<input type="date" id="sampai"></label><button type="button" id="tampilkan" class="btn">Tampilkan</button></div></div>
   <div class="row"><button type="button" class="btn gh sm" id="rHari">Hari ini</button><button type="button" class="btn gh sm" id="r7">7 hari</button><button type="button" class="btn gh sm" id="r30">30 hari</button><button type="button" class="btn gh sm" id="rBulan">Bulan ini</button></div>
   <div id="kpi" class="kpis"></div>
-  <div class="grid21">
-    <div class="card"><h3 id="papanJudul">Papan kehadiran</h3><div id="papan" class="papan"></div><div id="legend" class="legend"></div></div>
-    <div class="card"><h3>Komposisi status</h3><div id="donat" class="donat"></div></div>
+  <div class="bento">
+    <div class="bcol">
+      <article class="dc c-pribadi" id="dcPribadi" tabindex="0" role="button" aria-label="Buka rincian absen pribadi" style="--c:var(--pri)">
+        <header class="dc-h"><div><span class="dc-lbl">Absen pribadi</span><div class="dc-jam tnum" id="dJam">--:--:-- WIT</div><p class="note" id="dTgl"></p></div><span class="dc-dot" aria-hidden="true"></span></header>
+        <div class="stats"><div class="stat"><small>Masuk</small><b id="dMasuk">–</b></div><div class="stat"><small>Pulang</small><b id="dPulang">–</b></div><div class="stat"><small>Status</small><b id="dStatus">–</b></div></div>
+        <button type="button" id="dAbsen" class="btn big"><svg class="ic"><use href="#i-cam"/></svg><span id="dAbsenT">Absen sekarang</span></button>
+      </article>
+      <article class="dc c-rincian" id="dcRincian" tabindex="0" role="button" aria-label="Buka daftar pegawai tidak hadir" style="--c:var(--s-bad)">
+        <header class="dc-h"><div><h3>Rincian tidak hadir</h3><p class="note">Klik baris untuk melihat nama</p></div><b class="dc-pct tnum" id="rincianPersen"></b></header>
+        <div id="rincianIsi" class="stack"></div>
+      </article>
+      <article class="dc c-dinas" id="dcDinas" tabindex="0" role="button" aria-label="Buka daftar perjalanan dinas" style="--c:var(--s-travel)">
+        <header class="dc-h"><div><h3>Perjalanan dinas</h3><p class="note">Tercatat hadir otomatis</p></div><span class="dchip" id="dinasJml"></span></header>
+        <div id="dinasIsi" class="stack"></div>
+      </article>
+    </div>
+    <div class="bcol">
+      <article class="dc c-papan" id="dcPapan" tabindex="0" role="button" aria-label="Buka papan kehadiran lengkap" style="--c:var(--accent)">
+        <header class="dc-h"><div><h3 id="papanJudul">Papan kehadiran</h3><p class="note">1 kotak = 1 pegawai. Klik kotak untuk detail.</p></div><span class="dchip" id="papanPersen"></span></header>
+        <div id="papan" class="papan"></div><div id="legend" class="legend"></div>
+      </article>
+      <article class="dc c-bulan" id="dcBulan" tabindex="0" role="button" aria-label="Buka rekap enam bulan" style="--c:var(--s-ok)">
+        <header class="dc-h"><div><h3>Rekap 6 bulan terakhir</h3><p class="note">Hadir, terlambat, dan lembur</p></div><span class="dchip" id="bulanJudul"></span></header>
+        <div id="bulanan"></div>
+      </article>
+      <div class="dua2">
+        <article class="dc c-donat" id="dcDonat" tabindex="0" role="button" aria-label="Buka komposisi status" style="--c:var(--s-info)"><h3>Komposisi status</h3><div id="donat" class="donat"></div></article>
+        <article class="dc c-tren" id="dcTren" tabindex="0" role="button" aria-label="Buka tren harian" style="--c:var(--s-travel)"><h3>Tren kehadiran harian</h3><div id="grafik"></div></article>
+      </div>
+    </div>
   </div>
-  <div class="card"><h3>Tren kehadiran harian</h3><div id="grafik"></div></div>
   <div class="card"><h3>Rincian</h3>
     <div class="tools"><input id="cari" type="search" placeholder="Cari nama atau NIP" aria-label="Cari nama atau NIP"><select id="fSt" aria-label="Filter status"><option value="">Semua status</option><option value="ok">Tepat waktu</option><option value="late">Terlambat</option><option value="dinas">Dinas</option><option value="izin">Sakit/Cuti/Izin</option><option value="absen">Tidak hadir</option><option value="libur">Libur</option></select></div>
     <div class="tblwrap"><table id="tbl"></table></div><div class="pager" id="pager"></div></div>
